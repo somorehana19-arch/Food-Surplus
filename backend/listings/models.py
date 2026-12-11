@@ -1,4 +1,4 @@
-from django.db import models
+
 from django.db import models
 from django.conf import settings
 from django.utils import timezone
@@ -47,4 +47,3 @@ class CharityProfile(models.Model):
     def __str__(self):
         return f"{self.org_name} ({'verified' if self.is_verified else 'pending'})"
 
-# Create your models here.

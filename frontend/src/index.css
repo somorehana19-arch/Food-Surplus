@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap");
 
 :root {
   --deep: #0e3b2e;
@@ -7,22 +7,29 @@
   --green-dark: #246649;
   --mint: #5ebe97;
   --pale: #d6f7e8;
+  --line: #b9dcc8;
   --bg: #eef9f3;
   --amber: #f4b942;
-  --muted: #5d8574;
+  --amber-hover: #ffd36e;
+  --muted: #4f7565; /* darker than before: passes 4.5:1 contrast on white and on --bg */
+  --danger: #a8322a;
+  --focus: #f4b942;
   --radius: 20px;
   color-scheme: light;
 }
 
 * { box-sizing: border-box; }
 
+html { scroll-behavior: smooth; }
+
 body {
   margin: 0;
   min-height: 100vh;
   background: var(--bg);
   color: var(--deep);
-  font-family: "Poppins", system-ui, sans-serif;
+  font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
 #root { width: 100%; text-align: left; }
@@ -32,6 +39,14 @@ h3, h4 { margin: 0 0 8px; color: var(--green); }
 p { margin: 6px 0; }
 b { color: var(--green); }
 s { color: var(--muted); }
+img { max-width: 100%; }
+
+/* ---------- Keyboard focus (was removed before; needed for accessibility) ---------- */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.sidebar :focus-visible { outline-color: var(--mint); }
 
 /* ---------- Buttons ---------- */
 button {
@@ -47,11 +62,13 @@ button {
   transition: background 0.2s, transform 0.1s;
 }
 button:hover { background: var(--green-dark); }
-button:active { transform: scale(0.96); }
+button:active:not(:disabled) { transform: scale(0.96); }
+button:disabled { cursor: not-allowed; opacity: 0.65; }
 
 .btn-accent { background: var(--amber); color: #3a2800; width: 100%; margin-top: 10px; }
-.btn-accent:hover { background: #ffd36e; }
+.btn-accent:hover:not(:disabled) { background: var(--amber-hover); }
 
+/* Ghost button on the dark sidebar */
 .btn-ghost {
   background: rgba(255, 255, 255, 0.12);
   border: 1px solid rgba(255, 255, 255, 0.35);
@@ -60,8 +77,19 @@ button:active { transform: scale(0.96); }
 }
 .btn-ghost:hover { background: rgba(255, 255, 255, 0.22); }
 
+/* Ghost button on light backgrounds (popups, main area): border was invisible before */
+.main .btn-ghost,
+[role="dialog"] .btn-ghost {
+  background: #fff;
+  border: 1.5px solid var(--line);
+  color: var(--deep);
+  width: auto;
+}
+.main .btn-ghost:hover,
+[role="dialog"] .btn-ghost:hover { background: var(--pale); }
+
 /* ---------- Inputs ---------- */
-input, select {
+input, select, textarea {
   background: #fff;
   color: var(--deep);
   border: 2px solid var(--pale);
@@ -69,17 +97,29 @@ input, select {
   padding: 10px 14px;
   margin: 4px 0;
   font-family: inherit;
-  font-size: 0.95rem;
+  font-size: 1rem; /* 16px stops iPhones zooming in when a field is tapped */
   width: 100%;
   max-width: 340px;
 }
 input[type="checkbox"] { width: auto; margin-right: 6px; accent-color: var(--green); }
-input:focus, select:focus { outline: none; border-color: var(--mint); }
-input::placeholder { color: #7fb39b; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--green); }
+input:focus-visible, select:focus-visible, textarea:focus-visible {
+  box-shadow: 0 0 0 3px rgba(46, 125, 91, 0.25);
+}
+input[aria-invalid="true"] { border-color: var(--danger); }
+input::placeholder, textarea::placeholder { color: #6b8f7f; }
 label { color: var(--muted); font-size: 0.9rem; }
 
-/* Temporary bridge: restyles boxes that still use inline borders */
-div[style*="border"] {
+/*
+  Temporary bridge for older components that still use inline borders.
+  It now matches only real borders like "border: 1px solid ..." and no longer
+  catches "border-radius", which was forcing 20px padding and a white
+  background onto reservation rows, tiles and other new components.
+*/
+div[style*="border: 1px"],
+div[style*="border:1px"],
+div[style*="border: 2px"],
+div[style*="border:2px"] {
   background: #fff;
   border: none !important;
   border-radius: var(--radius);
@@ -106,24 +146,29 @@ div[style*="border"] {
 .brand { font-size: 1.3rem; font-weight: 700; padding: 0 12px 24px; }
 .brand span { color: var(--mint); }
 
-.nav { display: flex; flex-direction: column; gap: 6px; }
+.nav { display: flex; flex-direction: column; gap: 4px; }
 
 .nav-item {
+  position: relative;
   background: transparent;
   color: #cfeede;
   text-align: left;
   width: 100%;
-  border-radius: 14px;
-  padding: 12px 16px;
+  border-radius: 12px;
+  padding: 11px 16px;
   font-weight: 500;
 }
-.nav-item:hover { background: rgba(255, 255, 255, 0.08); }
-.nav-item.active { background: var(--green); color: #fff; }
+.nav-item:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.nav-item.active {
+  background: var(--green);
+  color: #fff;
+  font-weight: 600;
+}
 
 .sidebar-bottom { margin-top: auto; }
 .who { color: var(--mint); font-size: 0.85rem; padding: 0 12px 10px; text-transform: capitalize; }
 
-.main { flex: 1; min-width: 0; padding: 28px 32px 48px; max-width: 1100px; }
+.main { flex: 1; min-width: 0; padding: 28px 32px 48px; max-width: 1240px; }
 
 /* ---------- Welcome banner ---------- */
 .welcome {
@@ -133,9 +178,9 @@ div[style*="border"] {
   padding: 28px 32px;
   margin-bottom: 20px;
 }
-.welcome h1 { color: #fff; margin: 0 0 4px; font-size: 1.8rem; }
+.welcome h1 { color: #fff; margin: 0 0 4px; font-size: 1.8rem; line-height: 1.2; }
 .welcome h1 span { color: var(--mint); }
-.welcome p { margin: 0; color: #cfeede; }
+.welcome p { margin: 0; color: #cfeede; max-width: 52ch; }
 
 .section-title { margin: 28px 0 14px; font-size: 1.3rem; color: var(--deep); }
 
@@ -180,15 +225,359 @@ div[style*="border"] {
 }
 .meta { color: var(--muted); font-size: 0.85rem; margin: 2px 0; }
 
+/* ---------- Food cards ---------- */
+/* Fills the row automatically: about 6 across on a laptop, 2 on a phone */
+.food-grid-compact {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.food-card-mini {
+  background: #fff;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 3px 10px rgba(14, 59, 46, 0.07);
+  transition: box-shadow 0.2s;
+}
+.food-card-mini:hover { box-shadow: 0 6px 18px rgba(14, 59, 46, 0.13); }
+
+.food-card-mini img {
+  width: 100%;
+  aspect-ratio: 4 / 3; /* was a fixed 68px, which cropped most of the food */
+  height: auto;
+  object-fit: cover;
+  object-position: center 40%;
+  display: block;
+  background: var(--pale);
+}
+
+.food-card-mini-body {
+  padding: 9px 10px 10px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.food-card-mini h3 {
+  font-size: 0.92rem;
+  line-height: 1.3;
+  color: var(--deep);
+  margin: 0 0 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.food-card-mini .shop {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin: 0 0 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.food-card-mini .price-new { font-size: 1rem; }
+
+.food-card-mini .btn-reserve {
+  background: var(--amber);
+  color: #3a2800;
+  width: 100%;
+  min-height: 38px; /* easier to tap on phones */
+  margin-top: auto;
+  padding: 7px 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  border-radius: 10px;
+}
+.food-card-mini .btn-reserve:hover:not(:disabled) { background: var(--amber-hover); }
+
 /* ---------- Charts and map ---------- */
 .recharts-text { fill: var(--deep); }
 .leaflet-container { border-radius: var(--radius); }
 
-/* ---------- Small screens ---------- */
+/* ---------- Sidebar: icons, collapse, slide-in ---------- */
+.sidebar {
+  transition: width 0.25s ease, padding 0.25s ease, transform 0.28s ease;
+  overflow-x: hidden;
+  z-index: 40;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px 18px;
+  margin-bottom: 8px;
+  background: transparent;
+}
+.brand-text {
+  color: #fff;
+  font-size: 1.06rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+}
+.nav-item svg { flex-shrink: 0; }
+
+.sidebar-bottom { display: grid; gap: 6px; }
+.logout-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.collapse-btn { color: #9fc7b4; font-size: 0.9rem; }
+
+/* Icon-only rail */
+.sidebar.collapsed { width: 76px; padding-left: 12px; padding-right: 12px; }
+.sidebar.collapsed .brand-text,
+.sidebar.collapsed .nav-label,
+.sidebar.collapsed .who { display: none; }
+.sidebar.collapsed .sidebar-brand { justify-content: center; padding: 4px 0 18px; }
+.sidebar.collapsed .nav-item { justify-content: center; padding: 12px 0; }
+.sidebar.collapsed .logout-btn { padding: 10px 0; }
+
+/* Phone-only controls, hidden on desktop */
+.menu-btn,
+.drawer-close { display: none; }
+
+.menu-btn {
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 12px;
+  background: var(--deep);
+  color: #fff;
+  flex-shrink: 0;
+}
+.drawer-close {
+  margin-left: auto;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(7, 29, 22, 0.55);
+  z-index: 60;
+}
+
+/* ---------- Tablets and phones: sidebar slides in from the left ---------- */
 @media (max-width: 800px) {
-  .layout { flex-direction: column; }
-  .sidebar { width: 100%; height: auto; position: static; padding: 16px; }
-  .nav { flex-direction: row; flex-wrap: wrap; }
-  .nav-item { width: auto; }
-  .main { padding: 20px 16px 40px; }
+  .sidebar,
+  .sidebar.collapsed {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    height: 100dvh;
+    width: min(280px, 82vw);
+    padding: 20px 16px;
+    z-index: 70;
+    transform: translateX(-100%);
+    box-shadow: none;
+  }
+  .sidebar.open {
+    transform: translateX(0);
+    box-shadow: 8px 0 30px rgba(0, 0, 0, 0.25);
+  }
+  /* The rail mode is desktop-only; the drawer always shows labels */
+  .sidebar.collapsed .brand-text,
+  .sidebar.collapsed .nav-label,
+  .sidebar.collapsed .who { display: initial; }
+  .sidebar.collapsed .nav-item { justify-content: flex-start; padding: 11px 16px; }
+  .sidebar.collapsed .sidebar-brand { justify-content: flex-start; }
+
+  .menu-btn,
+  .drawer-close { display: inline-flex; }
+  .collapse-btn { display: none; }
+
+  .main { padding: 14px 14px 40px; }
+}
+
+@media (max-width: 600px) {
+  .welcome { padding: 20px !important; }
+  .welcome h1 { font-size: 1.35rem !important; }
+  /* The grocery bag image overflows small screens; hide it there */
+  .welcome img { display: none; }
+  .section-title { font-size: 1.15rem; }
+  .food-grid-compact { gap: 10px; }
+}
+
+/* ---------- Compact Map Card ---------- */
+.location-card {
+  background: #ffffff;
+  border: 1px solid #e8eee9;
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: 0 8px 30px rgba(25, 55, 35, 0.04);
+  margin-bottom: 20px;
+}
+
+.location-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.location-eyebrow {
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+}
+
+.location-header h3 {
+  font-size: 16px;
+  color: #183c2b;
+  margin: 2px 0;
+  font-weight: 700;
+}
+
+.location-header p {
+  color: var(--muted);
+  font-size: 12.5px;
+  margin: 0;
+}
+
+.location-count {
+  background: #eff8f1;
+  color: #2a6e48;
+  padding: 6px 10px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.count-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: #48a86e;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+
+.map-wrapper {
+  height: 280px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #edf2ed;
+}
+
+.listing-map {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.map-empty {
+  position: absolute;
+  z-index: 500;
+  bottom: 12px;
+  left: 12px;
+  right: 12px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.96);
+  padding: 10px;
+  border-radius: 12px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+  pointer-events: none;
+}
+
+.empty-pin {
+  color: #3c9866;
+  font-size: 20px;
+}
+
+.map-empty strong {
+  display: block;
+  color: #214331;
+  font-size: 13px;
+}
+
+.map-empty p {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 4px 0 0;
+}
+
+.location-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.map-attribution {
+  color: #6f7f74;
+}
+
+.map-popup strong {
+  color: #204a32;
+  font-size: 13px;
+}
+
+.map-popup p {
+  margin: 4px 0;
+  color: var(--muted);
+}
+
+.popup-price {
+  font-weight: 700;
+  color: var(--green);
+  margin: 5px 0;
+}
+
+@media (max-width: 600px) {
+  .location-card { padding: 14px; }
+  .map-wrapper { height: 240px; }
+  .location-header h3 { font-size: 15px; }
+  .location-header p { max-width: 220px; }
+  .location-count { font-size: 11px; padding: 6px; }
+  .location-footer { flex-direction: column; }
+}
+
+/* ---------- Map stretches to match the column beside it ---------- */
+#map { display: flex; flex-direction: column; }
+#map .location-card { flex: 1; display: flex; flex-direction: column; margin-bottom: 0; }
+#map .map-wrapper { flex: 1; height: auto; min-height: 280px; }
+
+@media (max-width: 600px) {
+  #map .map-wrapper { min-height: 240px; }
+}
+
+/* ---------- Respect users who turn off animations ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
